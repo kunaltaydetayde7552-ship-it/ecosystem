@@ -33,12 +33,29 @@ void main() {
   });
   test('Compare coverage', () async {
     final coverages = FakeHealth().compareCoveragesFor(
-      [GitFile('testfile.dart', FileStatus.modified, Directory.current)],
+      [GitFile('lib/testfile.dart', FileStatus.modified, Directory.current)],
       Directory('base_path_does_not_exist'),
     );
 
     expect(coverages.coveragePerFile,
-        {'testfile.dart': Change(newCoverage: 0.7, oldCoverage: 0.5)});
+        {'lib/testfile.dart': Change(newCoverage: 0.7, oldCoverage: 0.5)});
+  });
+  test('Compare coverage only considers files under lib', () {
+    final coverages = FakeHealth().compareCoveragesFor(
+      [
+        GitFile('lib/testfile.dart', FileStatus.modified, Directory.current),
+        GitFile('example/example.dart', FileStatus.modified, Directory.current),
+        GitFile('tool/tool.dart', FileStatus.modified, Directory.current),
+      ],
+      Directory('base_path_does_not_exist'),
+    );
+
+    expect(coverages.coveragePerFile.keys, contains('lib/testfile.dart'));
+    expect(
+      coverages.coveragePerFile.keys,
+      isNot(contains('example/example.dart')),
+    );
+    expect(coverages.coveragePerFile.keys, isNot(contains('tool/tool.dart')));
   });
 }
 
@@ -50,9 +67,9 @@ class FakeHealth extends Coverage {
     Map<String, double> result;
     if (package == null) {
       // as 'base_path_does_not_exist'
-      result = {'testfile.dart': 0.5};
+      result = {'lib/testfile.dart': 0.5};
     } else {
-      result = {'testfile.dart': 0.7};
+      result = {'lib/testfile.dart': 0.7};
     }
     return result;
   }

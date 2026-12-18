@@ -37,6 +37,7 @@ class Coverage {
         .where((file) => path.extension(file.filename) == '.dart')
         .where((file) => file.status != FileStatus.removed)
         .where((file) => isInSomePackage(packages, file.filename))
+        .where((file) => isInPackageLib(packages, file.filename))
         .where((file) => isNotATest(packages, file.filename))
         .where((file) => ignored.none((glob) => glob.matches(file.filename)))
         .toList();
@@ -87,6 +88,12 @@ class Coverage {
   bool isInSomePackage(List<Package> packages, String file) =>
       packages.any((package) => path.isWithin(
             package.directory.path,
+            path.join(directory.path, file),
+          ));
+
+  bool isInPackageLib(List<Package> packages, String file) =>
+      packages.any((package) => path.isWithin(
+            path.join(package.directory.path, 'lib'),
             path.join(directory.path, file),
           ));
 
